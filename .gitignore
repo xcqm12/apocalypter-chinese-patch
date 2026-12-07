@@ -9,13 +9,15 @@ changelog.txt
 # ===== 来源目录遗留 =====
 *.url
 OneHack.Us.txt
+README.txt
+_INSTALL TUTORIAL.txt
 
 # ===== 工作与缓存目录 =====
 _work/
 .video_agent/
 
 # ===== BepInEx 运行时产物 =====
-BepInEx/LogOutput.log
-BepInEx/cache/
-BepInEx/patchers/
-BepInEx/config/unknown_english.txt
+game/BepInEx/LogOutput.log
+game/BepInEx/cache/
+game/BepInEx/patchers/
+game/BepInEx/config/unknown_english.txt

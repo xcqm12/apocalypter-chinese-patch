@@ -1,0 +1,512 @@
+# Apocalypter 中文词典 — English<TAB>中文, # 开头为注释, \n 表示换行
+# ===== 通用菜单 =====
+New Game	新的游戏
+Continue	继续游戏
+Load Game	读取游戏
+Save Game	保存游戏
+Load	读取
+Save	保存
+Options	选项
+Settings	设置
+Controls	操作设置
+Graphics	画面设置
+Audio	声音设置
+Sound	声音
+Music	音乐
+Quality	画质
+Fullscreen	全屏
+Language	语言
+Quit	退出游戏
+Exit	退出
+Back	返回
+Resume	继续
+Restart	重新开始
+Credits	制作人员
+Start	开始
+Play	开始游戏
+Pause	暂停
+Menu	菜单
+Main Menu	主菜单
+Yes	是
+No	否
+OK	确定
+Cancel	取消
+Apply	应用
+Confirm	确认
+Close	关闭
+Skip	跳过
+Next	下一个
+Done	完成
+# ===== 游戏内 UI =====
+Health	生命值
+Stamina	耐力
+Hunger	饥饿
+Thirst	口渴
+Sleep	睡眠
+Inventory	背包
+Journal	日志
+Quest	任务
+Map	地图
+Craft	制作
+Skills	技能
+Stats	属性
+Money	金钱
+Weight	重量
+Attack	攻击
+Reload	装填
+Equip	装备
+Unequip	卸下
+Use	使用
+Drop	丢弃
+Take	拾取
+Open	打开
+Close Door	关门
+Talk	交谈
+Trade	交易
+Buy	购买
+Sell	出售
+Buy Value	收购价
+Sell Value	出售价
+Consume	食用
+Pick up	拾起
+Interact	互动
+Vehicle	载具
+Engine	发动机
+Fuel	燃料
+Wheels	车轮
+Wheel	车轮
+Door	车门
+Seat	座位
+Drive	驾驶
+Sit	坐下
+Sleep here	在此睡觉
+# ===== 交易与储物 =====
+Drop here to sell	把要出售的物品放到这里
+I buy these items:	我收购以下物品：
+I buy liquids:	我收购以下液体：
+Drop canisters here	把罐子放到这里
+to sell liquids	出售液体
+motor oil:  6 nuts/L	机油：6 坚果/升
+empty shell	空弹壳
+# ===== 存档提示 =====
+save game	保存游戏
+Do not alt+tab when saving game	保存游戏时请勿使用 Alt+Tab 切换窗口
+it could corrupt the save file	否则可能损坏存档文件
+# ===== 运行时收集 (runtime collected) =====
+ENTER MAP SEED	输入地图种子
+music	音乐
+MUSIC	音乐
+Version: #/#/#	版本：#/#/#
+load game	读取游戏
+load game #	读取游戏 #
+save file does not exist	存档文件不存在
+Enter Seed	输入种子
+Loading	加载中
+demo	演示版
+playtest	测试版
+DEMO	演示版
+Back	返回
+# ===== 暂停菜单/HUD =====
+CONTINUE	继续
+SETTINGS	设置
+TUTORIAL	教程
+CODEX	图鉴
+SAVE GAME	保存游戏
+QUIT TO MENU	退出到主菜单
+FATIGUE:	疲劳：
+THIRST:	口渴：
+HUNGER:	饥饿：
+HEALTH:	生命值：
+day:	天数：
+:time	时间：
+Distance Travelled:	已行驶距离：
+km	公里
+rpm	转速
+speed	速度
+water temp	水温
+oil temp	油温
+# ===== HUD 数字+标签 组合模式 =====
+#\n:NUTS	#\n坚果
+# / #\n:ARMOR	# / #\n护甲
+# / #\n:AMMO	# / #\n弹药
+:AMMO	弹药
+:ARMOR	护甲
+:NUTS	坚果
+# ===== 设置菜单 =====
+GRAPHICS SETTINGS	图形设置
+Input settings	输入设置
+Gameplay	游戏性
+Gameplay Cheats	游戏性作弊
+Cheats	作弊
+Player	玩家
+audio volume	主音量
+engine sound volume	引擎音量
+ambient music volume	环境音乐音量
+boss fight music volume	Boss战斗音乐音量
+ambient sfx volume	环境音效音量
+mouse look sensivity x (left,right)	鼠标灵敏度X（左右）
+mouse look sensivity y (up,down)	鼠标灵敏度Y（上下）
+Sensivity	灵敏度
+fov	视场角
+headbob	头部晃动
+bloom	泛光
+color grading	颜色分级
+ambient occlusion	环境光遮蔽
+screen space shadows	屏幕空间阴影
+disable sandstorm	禁用沙尘暴
+show fps	显示FPS
+footstep sounds	脚步声
+item rotation speed	物品旋转速度
+steering speed	转向速度
+player camera interpolate	玩家相机插值
+aim down sights toggle	瞄准模式切换
+smooth input	平滑输入
+normalize input	归一化输入
+auto clutch	自动离合器
+h-shifter	H型换挡器
+enable when pedals only work from halfway (usually Logitech pedals)	踏板从半程才开始响应时启用（通常是罗技踏板）
+enable when using keyboard steering	使用键盘转向时启用
+disable cam move control	禁用镜头移动控制
+enable cam move control	启用镜头移动控制
+disable thirst/hunger	禁用口渴/饥饿
+disable fatigue	禁用疲劳
+disable insanity	禁用疯狂
+map cheat (press: M)	地图作弊（按：M）
+peaceful mode	和平模式
+permanent base mode	永久基地模式
+god hands	神之手
+god hands: F10\ngod mode: F11	神之手：F10\n上帝模式：F11
+God Hands Active (F10)	神之手已激活 (F10)
+God Mode Active (F11)	上帝模式已激活 (F11)
+Mouse Steering On (O)	鼠标转向已开启 (O)
+Quality Level	画质等级
+Screen Mode	屏幕模式
+Resolution	分辨率
+Ultra	极致
+reset to default	恢复默认
+Really reset to default?	确定要恢复默认吗？
+Setup Keys	设置按键
+Setup Axes	设置轴
+Setup Key Axes	设置按键轴
+Auto detect	自动检测
+Dead Zone	死区
+Invert axis	反转轴向
+Steering	转向
+Throttle	油门
+Brakes	刹车
+Clutch	离合器
+Horizontal	水平轴
+Vertical	垂直轴
+Action	动作
+Jump	跳跃
+Crouch	蹲下
+Crawl	匍匐
+Run	奔跑
+Zoom	缩放
+Flashlight	手电筒
+Headlight	车头灯
+Horn	喇叭
+Handbrake	手刹
+Fire	开火
+Aim Down Sights	机瞄
+Weapon off	收起武器
+Weapon 1	武器1
+Weapon 2	武器2
+Weapon 3	武器3
+Drop Weapon	丢弃武器
+Change Camera	切换视角
+Use Bandage	使用绷带
+Use First Aid	使用急救包
+Binocular	望远镜
+Rotate Item	旋转物品
+Player Sheet	角色面板
+Smoke	抽烟
+Kick	踢击
+Cruise Control	定速巡航
+Mouse Steering	鼠标转向
+Throw Grenade	投掷手雷
+Use_2	使用2
+movement	移动
+player movement	玩家移动
+WARNING! It ruins immersive exploration	警告！会破坏沉浸式探索体验
+WARNING! It ruins immersive survival mechanics and gameplay	警告！会破坏沉浸式生存机制与玩法
+WARNING! Using cheats can ruin the intended gameplay experience	警告！使用作弊可能破坏预期的游戏体验
+WARNING! It ruind immersive survival gameplay. Deletes enemies every 5 sec, Can cause fps drops	警告！会破坏沉浸式生存玩法。每5秒删除敌人，可能导致帧数下降
+Press new button or move controller by axis. Press Esc to clear selected key or cancel axis detection.	按新按键或推动手柄轴。按 Esc 清除所选按键或取消轴检测。
+Press new button or move controller by axis. Press Esc to clear selected key or cancel axis detect.	按新按键或推动手柄轴。按 Esc 清除所选按键或取消轴检测。
+# ===== 按键名 =====
+Space	空格
+Mouse0	鼠标左键
+Mouse1	鼠标右键
+Mouse2	鼠标中键
+Mouse ScrollWheel	鼠标滚轮
+Alpha0	数字0
+Alpha1	数字1
+Alpha2	数字2
+Alpha3	数字3
+Keypad1	小键盘1
+Keypad2	小键盘2
+Keypad3	小键盘3
+Keypad4	小键盘4
+Keypad5	小键盘5
+Keypad6	小键盘6
+Keypad7	小键盘7
+Keypad8	小键盘8
+Keypad9	小键盘9
+Return	回车
+Escape	Esc键
+Tab	Tab键
+Home	Home键
+Submit	确认
+None	无
+# ===== 物品/液体 =====
+motor oil	机油
+gasoline	汽油
+diesel	柴油
+water	水
+alcohol	酒精
+battery	电池
+flashlight battery	手电筒电池
+old flashlight	旧手电筒
+backpack	背包
+sanity pills	镇定药丸
+geiger counter	盖革计数器
+gas mask	防毒面具
+repair box medium	中型修理箱
+small radiator	小散热器
+0.6l engine	0.6升发动机
+automatic gearbox	自动变速箱
+small trailer	小拖车
+big trailer	大拖车
+pipe wrench	管钳
+spanna	扳手
+machete	砍刀
+old knife	旧刀
+shiv	自制匕首
+grenade	手雷
+bandage	绷带
+first aid kit	急救包
+fuel	燃料
+ammunition	弹药
+ammo	弹药
+5.56mm	5.56毫米
+7.62mm	7.62毫米
+9mm	9毫米
+9mm ammo	9毫米子弹
+12ga	12号霰弹
+20ga	20号霰弹
+# ===== 武器 =====
+.22 pipe pistol	.22管子手枪
+pipe smg .22	.22管子冲锋枪
+pipe revolver .22	.22管子左轮
+slamfire shotgun	连发霰弹枪
+crossbow	弩
+borz smg	Borz冲锋枪
+9mm borz smg	9mm Borz冲锋枪
+m16a1	M16A1步枪
+redmark m11	Redmark M11
+redmark m11 scoped	Redmark M11瞄准版
+rochester m24	Rochester M24
+rochester m24 chopped	Rochester M24截短版
+akm drum mag	AKM弹鼓
+akms	AKMS
+akm trash	AKM（破旧）
+blastlance big	大型爆裂枪
+blastlance small	小型爆裂枪
+folk 17	Folk 17
+# ===== 敌人/Boss =====
+Terror\nof the\nNight	夜之恐怖
+Scorpion\nKing	蝎子王
+Alpha\nNightwalker	阿尔法\n夜行者
+Black\nJuggernaut	黑色\n巨人
+Duke\nIronjaw	铁颚\n公爵
+Scorpion King	蝎子王
+Alpha Nightwalker	阿尔法夜行者
+Black Juggernaut	黑色巨人
+Duke Ironjaw	铁颚公爵
+terror of the night	夜之恐怖
+scorpion king	蝎子王
+alpha nightwalker	阿尔法夜行者
+black juggernaut	黑色巨人
+duke ironjaw	铁颚公爵
+buzzgut	嗡肚
+Buzzgut	嗡肚
+nightwalker	夜行者
+zombie runner	奔跑僵尸
+blast rat	爆爆鼠
+blast zombie	爆炸僵尸
+burrower	穴居者
+spider minor	小蜘蛛
+spider major	大蜘蛛
+arachnid	蛛形兽
+grimhound	残酷猎犬
+grimhound sanity	残酷猎犬·理智
+wild hound	野狗
+yard hound	院犬
+vulture	秃鹫
+lanky	长肢怪
+tiny tyrant	小暴君
+skinwal	剥皮者
+wasps	黄蜂
+rat	老鼠
+pup	幼犬
+lizard	蜥蜴
+bat sanity	球棒·理智
+coyotes	郊狼帮
+Coyotes	郊狼帮
+coyote sentry	郊狼哨兵
+Warlords	军阀帮
+bodyguard	保镖
+pistoleer	枪手
+teacher	教师
+college teacher	学院教师
+mechanic	机械师
+organic mechanic	有机机械师
+Professor	教授
+bus merchant	巴士商人
+rip-off merchant	宰客商人
+gunnar	贡纳尔
+duke	公爵
+lugnut	螺母
+boltjaw	螺栓颚
+junker	拾荒者
+rustchief	锈首
+# ===== 载具 =====
+Car	汽车
+piperat car	管鼠车
+piperat	管鼠
+halfbreed	混血
+crossbreed	杂种
+scraffa	斯卡法
+flexa	弗莱克萨
+poloska	波罗丝卡
+slamberg 500	斯拉姆贝格500
+slamberg 500 chopped	斯拉姆贝格500截短版
+sprokka	斯普罗卡
+lugger	勒格
+rustliner	锈线
+rustallion	锈霸
+rustcargo	锈货
+scrapwagon	废料车
+dog boat	狗船
+rat boat	鼠船
+bus	巴士
+outrider	骑手
+trucks	卡车
+# ===== 地点/图鉴分类 =====
+scrapyard	废料场
+slumtown	贫民镇
+rip-off merchant camp	宰客商人营地
+raid camp	劫掠营地
+fuel camp	燃料营地
+scrap camp	废料营地
+brickstop camp	砖站营地
+buzzgut's base	嗡肚的基地
+scorpion king's cave	蝎子王的洞穴
+scorpion lair	蝎子巢穴
+alpha nightwalker's lair	阿尔法夜行者的巢穴
+black juggernaut's lair	黑色巨人的巢穴
+labyrinth cave	迷宫洞穴
+small spider lair	小蜘蛛巢穴
+big spider lair	大蜘蛛巢穴
+radio tower	无线电塔
+laboratory	实验室
+shipwreck 01	沉船01
+shipwreck 02	沉船02
+tower of terror	恐怖之塔
+pipe home	管道之家
+container home 01	集装箱屋01
+container home 02	集装箱屋02
+repair shop	修理厂
+the professor's collage	教授的学院
+electric pole	电线杆
+ruin	废墟
+school	学校
+factory	工厂
+Buildings	建筑
+Caves	洞穴
+Wrecks	残骸
+Camps 1	营地1
+Camps 2	营地2
+weapons 1	武器1
+weapons 2	武器2
+weapons 3	武器3
+vehicles 1	载具1
+vehicles 2	载具2
+mutants 1	变异体1
+mutants 2	变异体2
+animals	动物
+factions	派系
+hostile	敌对
+friendly	友好
+survival	生存
+spawn	出生点
+arrow	箭头
+player items	玩家物品
+# ===== 修理/部件教程 =====
+to attach, pick up a car part move it over to an attach point and press (f).\n\nto detach, grab a toolkit or toolbox by pressing (f) then look at the part and press (f) at it	安装：拿起汽车部件，移到安装点上方并按 (F)。\n\n拆卸：按 (F) 拿起工具组或工具箱，然后注视部件并对其按 (F)
+liquids can be poured into certain car parts or other containers. to pour rotate the container or item upside down and move it to the other item's opening	液体可以倒入某些汽车部件或其他容器中。倾倒时将容器或物品倒置，并移到目标开口处
+use repair boxes to repair broken or low condition car parts. press (f) on repairbox, look at car part then press (f) on it. if you finished put the key back into the box by pressing (f) on it.	使用修理箱修复损坏或耐久度低的汽车部件。对修理箱按 (F)，注视汽车部件再按 (F)。完成后对箱子按 (F) 把钥匙放回
+some car parts (engine, radiator, exhaust) can be moved and rotated with the part adjuster tool.\npress (f) on a part then move with numpad keys, to rotate switch to rotate mode with (num 5) then press (f) when you are finished, then put the key back.	某些汽车部件（发动机、散热器、排气管）可用部件调整工具移动和旋转。\n对部件按 (F) 后用小键盘键移动，按 (小键盘5) 切换旋转模式，完成后按 (F)，然后放回钥匙。
+some items such as crates, boxes can be installed anywhere on the car's surface by pressing (f) and detached by pressing (f) again.\n\ngauges can be attached anywhere on the dashboard. to detach, use toolset	木箱、盒子等物品可以按 (F) 安装到车身任意位置，再次按 (F) 拆除。\n\n仪表可以安装到仪表盘任意位置。拆卸请使用工具组
+weapons can be picked up to the 3 weapons slots, use (1)(2)(3) to switch between weapon slots, then press (f) to pick up. \nto drop a weapons select it by using (1)(2)(3) then press (p)	武器可拾取到3个武器槽，用 (1)(2)(3) 切换武器槽，然后按 (F) 拾取。\n丢弃武器：用 (1)(2)(3) 选中后按 (P)
+engines gear ratio can be changed by taking out the engine, looking at the transmission and pressing (lmb) and (rmb) to increase, decrease gear ratio.\nhigher gear ration = lower max speed\nlower gear ration = higher max speed	取出发动机后，注视变速箱并按 (鼠标左键)/(鼠标右键) 提高/降低齿轮比。\n齿轮比越高 = 最高速度越低\n齿轮比越低 = 最高速度越高
+player character can be upgraded with certain items (flashlight, backpack, body armor) or quick items such as bandage or first aid kit. to use bandage press (F1) for first aid kit press (f2), flashlight (l).	角色可以用特定物品升级（手电筒、背包、防弹衣）或快捷物品（绷带、急救包）。使用绷带按 (F1)，急救包按 (F2)，手电筒按 (L)。
+always check the character's needs, drink water by holding (f) while looking at a water can, eat by pressing (f) on a food source, certain items decrease insanity. water the portable plants with water can, put meat (f) into portable maggot farm, drain portable dew collector with water can.	随时关注角色需求：注视水桶按住 (F) 喝水，对食物按 (F) 进食，某些物品可以缓解疯狂。用水桶给便携植物浇水，把肉按 (F) 放入便携蛆虫养殖箱，用水桶排空便携露水收集器。
+press (tab) to check player sheet, player items, ammo, factions, day, time, bosses can be seen here	按 (Tab) 打开角色面板，可查看物品、弹药、派系、天数、时间和Boss
+If you need help, check out the 'TUTORIAL' menu\ncheck 'CODEX' menu to discover game content\npress (F) to continue	需要帮助请查看“教程”菜单\n查看“图鉴”菜单了解游戏内容\n按 (F) 继续
+walk (WASD)\njump (space)\ncrouch (ctrl)\ncrawl (Y)\nrun (shift)	移动 (WASD)\n跳跃 (空格)\n蹲下 (Ctrl)\n匍匐 (Y)\n奔跑 (Shift)
+set: mouse wheel\nsleep: f\nexit: r	设置：滚轮\n睡觉：F\n退出：R
+set up axes in controls and settings in player/car settings as shown above in the picture	按上图所示，在“玩家/车辆设置”的操控设置中设置轴
+god hands (f10) can be used if your can is stuck and needs to be debugged	神之手 (F10)：当你的车辆卡住需要调试时使用
+unequip (0)\ndrop (p)\ngrenade (g)	收起武器 (0)\n丢弃 (P)\n手雷 (G)
+adjust - numpad keys	调整 - 小键盘键
+change position/rotation mode - numpad 5	切换 位置/旋转 模式 - 小键盘5
+reset - numpad 0	重置 - 小键盘0
+car part move, rotate	汽车部件 移动、旋转
+car part attach, detach	汽车部件 安装、拆卸
+crates, gauges attach, detach	木箱、仪表 安装、拆卸
+engine gear ratio	发动机齿轮比
+adjust car parts	调整汽车部件
+repair	修理
+sharpen	磨刀
+previous	上一个
+# ===== 交易 =====
+gasoline:    12 nuts/l\ndiesel:       8 nuts/L\nmotor oil:  6 nuts/L\nwater:       9 nuts/L	汽油：12坚果/升\n柴油：8坚果/升\n机油：6坚果/升\n水：9坚果/升
+Drop canisters here\nto sell liquids	把桶放在这里\n出售液体
+Drop here to sell\nitems	把物品放在这里\n出售
+item list	物品列表
+price	价格
+liquids	液体
+# ===== 睡觉/保存 =====
+Sleep for	睡眠
+hour	小时
+Saving Game	正在保存游戏
+Do not alt+tab when saving game\nit could corrupt the save file	保存游戏时请勿切换窗口\n否则可能损坏存档
+Really Save?	确定保存？
+Really Quit?	确定退出？
+Get out of the car\nto save game	下车\n即可保存游戏
+save game #	存档 #
+# ===== 其他 =====
+new content unlocked in codex	图鉴解锁新内容
+press (M) to close	按 (M) 关闭
+Play demo!	试玩演示！
+debug	调试
+dev	开发
+Permanent base mode disables far away item deletion (optimization), therefore making it possible to settle down and store items, cars in one place, use this option with map cheat, press "Home" button to mark home base on the map.\n\nWARNING: This can cause massive performance issues late game, due to far away items not being deleted. Use at own risk.	永久基地模式会禁用远处物品删除（性能优化），因此可以在一个地方定居并存放物品和车辆。配合地图作弊使用，按"Home"键在地图上标记基地。\n\n警告：由于远处物品不再删除，游戏后期可能造成严重的性能问题。风险自负。
+Permanent base mode disables far away item deletion (optimization), therefore making it possible to settle down and store items, cars in one place, use this option with map cheat, press "Home" button to mark home base on the map.\n\nWARNING: This can cause massive performance issues, crashes late game, due to far away items not being deleted. Use at own risk.	永久基地模式会禁用远处物品删除（性能优化），因此可以在一个地方定居并存放物品和车辆。配合地图作弊使用，按"Home"键在地图上标记基地。\n\n警告：由于远处物品不再删除，游戏后期可能造成严重的性能问题和崩溃。风险自负。
+game made by	游戏制作：
+special thanks to	特别鸣谢：
+Vemsvims - programming help\nLisu workshop - some of the player and enemy armors and clothing design\nInstagram: lisu.workshop\nPinterest: FrayedLisu/moje-crafty\nDenis Pahunov: Map Magic 2	Vemsvims - 编程协助\nLisu工作室 - 部分玩家与敌人护甲服装设计\nInstagram: lisu.workshop\nPinterest: FrayedLisu/moje-crafty\nDenis Pahunov: Map Magic 2
+Option A	选项A
+mutant problem	变异体问题
+# trigger
+# trigger
+# trigger
+# trigger1
+# t1
+# t1
+armor	护甲
+slow	慢速
+fast	快速
+small wheel	小车轮
