@@ -31,24 +31,45 @@ namespace Apocalypter.Chinese
             catch (Exception e) { Log.LogWarning("patch failed [" + label + "]: " + e.Message); }
         }
 
-        void PatchGui(System.Type t, string name, HarmonyMethod trans, HarmonyMethod styleFix)
+        void PatchGui(System.Type t, string name)
         {
             foreach (var m in AccessTools.GetDeclaredMethods(t))
             {
                 if (m.Name != name) continue;
                 var ps = m.GetParameters();
-                if (ps.Length < 2) continue;
-                if (ps[1].ParameterType != typeof(string) && ps[1].ParameterType != typeof(GUIContent)) continue;
-                var mm = m;
-                var hasStyle = ps.Length > 2 && ps[2].ParameterType == typeof(GUIStyle);
-                var label = t.Name + "." + name + (hasStyle ? ".style" : "");
-                SafePatch(() =>
+                for (int i = 0; i < ps.Length; i++)
                 {
-                    if (hasStyle)
-                        _harmony.Patch(mm, prefix: styleFix);
-                    _harmony.Patch(mm, prefix: trans);
-                }, label);
+                    if (ps[i].ParameterType == typeof(string))
+                    {
+                        var target = m;
+                        var prefix = StringPrefixForIndex(i);
+                        SafePatch(() => _harmony.Patch(target, prefix: prefix), t.Name + "." + name + ".string");
+                        break;
+                    }
+                    if (ps[i].ParameterType == typeof(GUIContent))
+                    {
+                        var target = m;
+                        var prefix = ContentPrefixForIndex(i);
+                        SafePatch(() => _harmony.Patch(target, prefix: prefix), t.Name + "." + name + ".content");
+                        break;
+                    }
+                }
             }
+        }
+
+        HarmonyMethod StringPrefixForIndex(int index)
+        {
+            return new HarmonyMethod(AccessTools.Method(typeof(Translator), "TranslateStringPrefix" + index));
+        }
+
+        HarmonyMethod ArrayPrefixForIndex(int index)
+        {
+            return new HarmonyMethod(AccessTools.Method(typeof(Translator), "TranslateArrayPrefix" + index));
+        }
+
+        HarmonyMethod ContentPrefixForIndex(int index)
+        {
+            return new HarmonyMethod(AccessTools.Method(typeof(Translator), "TranslateContentPrefix" + index));
         }
 
         void Awake()
@@ -73,55 +94,42 @@ namespace Apocalypter.Chinese
             SafePatch(() => _harmony.Patch(AccessTools.Method(typeof(TMPro.TextMeshPro), "OnEnable"), postfix: onEnablePost), "TMP.OnEnable");
             SafePatch(() => _harmony.Patch(AccessTools.Method(typeof(Graphic), "OnEnable"), postfix: onEnablePost), "Graphic.OnEnable");
 
-            // IMGUI (the game draws some menus via OnGUI)
-            var guiTrans = new HarmonyMethod(AccessTools.Method(typeof(Translator), "TranslatePrefix"));
-            var guiStyle = new HarmonyMethod(AccessTools.Method(typeof(FontFix), "StyleFontPrefix"));
-            PatchGui(typeof(GUI), "Label", guiTrans, guiStyle);
-            PatchGui(typeof(GUI), "Button", guiTrans, guiStyle);
-            PatchGui(typeof(GUI), "Box", guiTrans, guiStyle);
-            PatchGui(typeof(GUI), "Toggle", guiTrans, guiStyle);
-            PatchGui(typeof(GUILayout), "Label", guiTrans, guiStyle);
-            PatchGui(typeof(GUILayout), "Button", guiTrans, guiStyle);
-            PatchGui(typeof(GUILayout), "Box", guiTrans, guiStyle);
-            PatchGui(typeof(GUILayout), "Toggle", guiTrans, guiStyle);
-            // GUIContent ctors: covers everything GUIContent-based
+            // IMGUI: choose a prefix whose parameter index matches the concrete overload.
+            PatchGui(typeof(GUI), "Label");
+            PatchGui(typeof(GUI), "Button");
+            PatchGui(typeof(GUI), "Box");
+            PatchGui(typeof(GUI), "Toggle");
+            PatchGui(typeof(GUILayout), "Label");
+            PatchGui(typeof(GUILayout), "Button");
+            PatchGui(typeof(GUILayout), "Box");
+            PatchGui(typeof(GUILayout), "Toggle");
             foreach (var c in AccessTools.GetDeclaredConstructors(typeof(GUIContent)))
             {
                 var ps = c.GetParameters();
-                if (ps.Length > 0 && ps[0].ParameterType == typeof(string))
+                for (int i = 0; i < ps.Length; i++)
                 {
+                    if (ps[i].ParameterType != typeof(string)) continue;
                     var cc = c;
-                    SafePatch(() => _harmony.Patch(cc, prefix: guiTrans), "GUIContent.ctor");
+                    var prefix = StringPrefixForIndex(i);
+                    SafePatch(() => _harmony.Patch(cc, prefix: prefix), "GUIContent.ctor");
+                    break;
                 }
             }
-            // Toolbar / SelectionGrid: string[] variants + style font swap
-            var arrTrans = new HarmonyMethod(AccessTools.Method(typeof(Translator), "TranslateArrayPrefix"));
-            var sf2 = new HarmonyMethod(AccessTools.Method(typeof(FontFix), "StyleFontPrefix"));
-            var sf3 = new HarmonyMethod(AccessTools.Method(typeof(FontFix), "StyleFontPrefix3"));
-            var sf4 = new HarmonyMethod(AccessTools.Method(typeof(FontFix), "StyleFontPrefix4"));
+            // Toolbar / SelectionGrid: patch the actual string[] parameter index.
             foreach (var t in new System.Type[] { typeof(GUI), typeof(GUILayout) })
             {
                 foreach (var m in AccessTools.GetDeclaredMethods(t))
                 {
                     if (m.Name != "Toolbar" && m.Name != "SelectionGrid") continue;
                     var ps = m.GetParameters();
-                    int styleIdx = -1;
-                    bool hasArr = false;
                     for (int i = 0; i < ps.Length; i++)
                     {
-                        if (ps[i].ParameterType == typeof(string[])) hasArr = true;
-                        if (ps[i].ParameterType == typeof(GUIStyle)) styleIdx = i;
+                        if (ps[i].ParameterType != typeof(string[])) continue;
+                        var mm = m;
+                        var prefix = ArrayPrefixForIndex(i);
+                        SafePatch(() => _harmony.Patch(mm, prefix: prefix), t.Name + "." + m.Name);
+                        break;
                     }
-                    if (!hasArr) continue;
-                    var mm = m;
-                    var lbl = t.Name + "." + m.Name;
-                    SafePatch(() => _harmony.Patch(mm, prefix: arrTrans), lbl);
-                    if (styleIdx == 2)
-                        SafePatch(() => _harmony.Patch(mm, prefix: sf2), lbl + ".f2");
-                    else if (styleIdx == 3)
-                        SafePatch(() => _harmony.Patch(mm, prefix: sf3), lbl + ".f3");
-                    else if (styleIdx == 4)
-                        SafePatch(() => _harmony.Patch(mm, prefix: sf4), lbl + ".f4");
                 }
             }
 
@@ -215,7 +223,16 @@ namespace Apocalypter.Chinese
         public static void InvalidateScene()
         {
             if (_tutorialReplacement != null)
+            {
+                var imgs = Resources.FindObjectsOfTypeAll(typeof(RawImage));
+                for (int i = 0; i < imgs.Length; i++)
+                {
+                    var ri = imgs[i] as RawImage;
+                    if (ri != null && ri.texture == _tutorialReplacement)
+                        ri.texture = _tutorialSource;
+                }
                 UnityEngine.Object.Destroy(_tutorialReplacement);
+            }
             _tutorialSource = null;
             _tutorialReplacement = null;
         }
@@ -340,19 +357,28 @@ namespace Apocalypter.Chinese
                 _cam.orthographic = true;
                 _cam.orthographicSize = h * 0.5f;
                 _cam.transform.position = new Vector3(20000f, 20000f, -100f);
-                _cam.clearFlags = CameraClearFlags.Nothing;
+                _cam.clearFlags = CameraClearFlags.SolidColor;
+                _cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
                 _cam.cullingMask = 1 << RenderLayer;
                 _cam.aspect = (float)w / (float)h;
                 rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
-                _cam.targetTexture = rt;
-                _cam.Render();
-                RenderTexture.active = rt;
-                var outTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-                outTex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-                outTex.Apply();
-                RenderTexture.active = null;
-                _cam.targetTexture = null;
-                return outTex;
+                var previousActive = RenderTexture.active;
+                var previousTarget = _cam.targetTexture;
+                try
+                {
+                    _cam.targetTexture = rt;
+                    _cam.Render();
+                    RenderTexture.active = rt;
+                    var outTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                    outTex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                    outTex.Apply();
+                    return outTex;
+                }
+                finally
+                {
+                    RenderTexture.active = previousActive;
+                    _cam.targetTexture = previousTarget;
+                }
             }
             catch (Exception e)
             {
@@ -426,7 +452,7 @@ namespace Apocalypter.Chinese
 
         static void OnDictChanged(object s, FileSystemEventArgs e)
         {
-            if ((DateTime.UtcNow - _lastWrite).TotalMilliseconds < 500) return;
+            if ((DateTime.UtcNow - _lastWrite).TotalMilliseconds < 750) return;
             _lastWrite = DateTime.UtcNow;
             _reloadQueued = true;
         }
@@ -505,8 +531,8 @@ namespace Apocalypter.Chinese
                     }
                 }
             }
-            catch (FileNotFoundException) { }
-            catch (Exception e) { LogWarn("dict load failed: " + e.Message); }
+            catch (FileNotFoundException) { return; }
+            catch (Exception e) { LogWarn("dict load failed: " + e.Message); return; }
             lock (Dict)
             {
                 Dict.Clear();
@@ -589,17 +615,35 @@ namespace Apocalypter.Chinese
             catch (Exception) { }
         }
 
-        // IMGUI Toolbar/SelectionGrid draw text from string[] arrays
-        public static void TranslateArrayPrefix(object[] __args)
+        public static void TranslateStringPrefix0(ref string __0) { __0 = Translate(__0); }
+        public static void TranslateStringPrefix1(ref string __1) { __1 = Translate(__1); }
+        public static void TranslateStringPrefix2(ref string __2) { __2 = Translate(__2); }
+        public static void TranslateStringPrefix3(ref string __3) { __3 = Translate(__3); }
+        public static void TranslateStringPrefix4(ref string __4) { __4 = Translate(__4); }
+
+        public static void TranslateContentPrefix0(GUIContent __0) { TranslateContent(__0); }
+        public static void TranslateContentPrefix1(GUIContent __1) { TranslateContent(__1); }
+        public static void TranslateContentPrefix2(GUIContent __2) { TranslateContent(__2); }
+        public static void TranslateContentPrefix3(GUIContent __3) { TranslateContent(__3); }
+        public static void TranslateContentPrefix4(GUIContent __4) { TranslateContent(__4); }
+
+        static void TranslateContent(GUIContent content)
         {
-            if (__args == null) return;
-            for (int i = 0; i < __args.Length; i++)
-            {
-                var s = __args[i] as string;
-                if (string.IsNullOrEmpty(s)) continue;
-                string t = Translate(s);
-                if (!ReferenceEquals(t, s)) __args[i] = t;
-            }
+            if (content == null || string.IsNullOrEmpty(content.text)) return;
+            content.text = Translate(content.text);
+        }
+
+        public static void TranslateArrayPrefix0(ref string[] __0) { TranslateArray(__0); }
+        public static void TranslateArrayPrefix1(ref string[] __1) { TranslateArray(__1); }
+        public static void TranslateArrayPrefix2(ref string[] __2) { TranslateArray(__2); }
+        public static void TranslateArrayPrefix3(ref string[] __3) { TranslateArray(__3); }
+        public static void TranslateArrayPrefix4(ref string[] __4) { TranslateArray(__4); }
+
+        static void TranslateArray(string[] values)
+        {
+            if (values == null) return;
+            for (int i = 0; i < values.Length; i++)
+                if (!string.IsNullOrEmpty(values[i])) values[i] = Translate(values[i]);
         }
 
         public static void OnEnablePost(object __instance)
@@ -623,6 +667,9 @@ namespace Apocalypter.Chinese
             if (string.IsNullOrEmpty(__0)) return;
             if (HasCjk(__0)) return;
 
+            var unityObject = __instance as UnityEngine.Object;
+            var original = __0;
+            if (unityObject != null) Orig[unityObject.GetInstanceID()] = original;
             string t = Translate(__0);
             if (!ReferenceEquals(t, __0))
             {
@@ -745,21 +792,6 @@ namespace Apocalypter.Chinese
 
         // IMGUI prefix for methods taking a GUIStyle: if the style font can't render CJK,
         // swap it to the OS font (static/bitmap fonts cannot show Chinese)
-        public static void StyleFontPrefix(GUIStyle __2) { StyleFont(__2); }
-        public static void StyleFontPrefix3(GUIStyle __3) { StyleFont(__3); }
-        public static void StyleFontPrefix4(GUIStyle __4) { StyleFont(__4); }
-
-        public static void StyleFont(GUIStyle style)
-        {
-            try
-            {
-                if (!Ready || style == null) return;
-                if (style.font != null && !style.font.dynamic)
-                    style.font = _osFont;
-            }
-            catch (Exception) { }
-        }
-
         static void LogWarn(string s)
         {
             if (ChinesePatchPlugin.Log != null) ChinesePatchPlugin.Log.LogWarning(s);
