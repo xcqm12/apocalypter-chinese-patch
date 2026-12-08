@@ -105,7 +105,6 @@ Loading	加载中
 demo	演示版
 playtest	测试版
 DEMO	演示版
-Back	返回
 # ===== 暂停菜单/HUD =====
 CONTINUE	继续
 SETTINGS	设置
@@ -500,13 +499,80 @@ special thanks to	特别鸣谢：
 Vemsvims - programming help\nLisu workshop - some of the player and enemy armors and clothing design\nInstagram: lisu.workshop\nPinterest: FrayedLisu/moje-crafty\nDenis Pahunov: Map Magic 2	Vemsvims - 编程协助\nLisu工作室 - 部分玩家与敌人护甲服装设计\nInstagram: lisu.workshop\nPinterest: FrayedLisu/moje-crafty\nDenis Pahunov: Map Magic 2
 Option A	选项A
 mutant problem	变异体问题
-# trigger
-# trigger
-# trigger
-# trigger1
-# t1
-# t1
 armor	护甲
 slow	慢速
 fast	快速
 small wheel	小车轮
+# ===== 运行时补充：车辆/交互/图鉴 =====
+Adjust-move up/rotate forward	调整：向上移动/向前旋转
+Adjust-move down/rotate backward	调整：向下移动/向后旋转
+Adjust-move left/rotate left	调整：向左移动/向左旋转
+Adjust-move right/rotate right	调整：向右移动/向右旋转
+Adjust-move forward/tilt left	调整：向前移动/向左倾斜
+Adjust-move backward/tilt right	调整：向后移动/向右倾斜
+Adjust-reset	调整：重置
+Adjust-change move/rotate mode	调整：切换移动/旋转模式
+accident	事故
+bat	球棒
+steering wheel (logitech g29)	方向盘（罗技 G29）
+bolter	螺栓枪
+pigpen	猪圈
+scrud	废料怪
+scrapyard sentry	废料场哨兵
+juggernaut	巨人
+position mode	位置模式
+weapons	武器
+nightwalker sanity	夜行者·理智
+scorpion major	大蝎子
+scorpion minor	小蝎子
+grab: lmb	抓取：鼠标左键
+Water Can	水桶
+Drink: Hold F	喝水：按住 F
+Release: lmb\nThrow: rmb\nRotate: mmb\nMove: scroll	释放：鼠标左键\n投掷：鼠标右键\n旋转：鼠标中键\n移动：滚轮
+Attach/Detach: F	安装/拆卸：F
+Part Adjuster Toolset	部件调整工具组
+Use: F	使用：F
+Health + 25	生命值 +25
+Take: F	拾取：F
+Final Drive Ratio	主减速比
+Adjust: left/right mouse button\nReset: middle mouse button	调整：鼠标左/右键\n重置：鼠标中键
+Radiator Attach Point\nmove/rotate with part adjuster tool	散热器安装点\n使用部件调整工具移动/旋转
+Repairbox Medium	中型修理箱
+Toolbox	工具箱
+Drive (F)	驾驶（F）
+Motorcycle Radiator	摩托车散热器
+Engine Oil	机油
+Cooling - 1.5	冷却 - 1.5
+Exhaust Attach Point\nmove/rotate with part adjuster tool	排气管安装点\n使用部件调整工具移动/旋转
+Small wheel T1 / Grip: 0.9	小车轮 T1 / 抓地力：0.9
+Small wheel T2 / Grip: 0.9	小车轮 T2 / 抓地力：0.9
+pcs	件
+/ 13L	/ 13升
+/ 3L	/ 3升
+Fuel Consumption: 0.6	燃油消耗：0.6
+Cassette 80's Synthwave Mix	80年代合成器音乐磁带
+594cc I2 23HP 39Nm Gasoline	594cc 双缸 23马力 39Nm 汽油发动机
+Small rubbish wheel / Grip: 0.7	小型废料车轮 / 抓地力：0.7
+Gasoline Can	汽油桶
+Can Light	罐装灯
+Speed Gauge	车速表
+Uncle's note: "Kill all Warlords and get back your car from Duke Ironjaw that's rightfully yours" (press TAB for more info)	叔叔的留言：“消灭所有军阀，从铁颚公爵手里夺回本该属于你的汽车”（按 Tab 查看更多信息）
+Motor Oil Can Small	小型机油桶
+Sleep: (Hold F)	睡觉：（按住 F）
+Engine Oil Temperature Gauge	机油温度表
+Ignition	点火
+Dogfood	狗粮
+Hunger -30\nHealth +15	饥饿 -30\n生命值 +15
+Eat: F	进食：F
+Take Weapon (F)	拾取武器（F）
+Damage - 9	伤害 -9
+Cassette Player	磁带播放器
+Headlights	车头灯
+Uncle - Dead	叔叔 - 已死亡
+Exit (F)	退出（F）
+Volume	音量
+Use: Mouse scroll	使用：鼠标滚轮
+Gear Lever	换挡杆
+Poloska Exhaust Pipe	Poloska 排气管
+Keypad0	小键盘0
+Windowed	窗口化

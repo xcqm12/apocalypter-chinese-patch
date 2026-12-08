@@ -94,20 +94,6 @@ namespace Apocalypter.Chinese
                     SafePatch(() => _harmony.Patch(cc, prefix: guiTrans), "GUIContent.ctor");
                 }
             }
-            // DrawTexture interception: many menus draw words as textures
-            var drawTexSwap = new HarmonyMethod(AccessTools.Method(typeof(SpriteFix), "DrawTextureSwap"));
-            foreach (var t in new System.Type[] { typeof(GUI), typeof(Graphics) })
-            {
-                foreach (var m in AccessTools.GetDeclaredMethods(t))
-                {
-                    if (m.Name != "DrawTexture") continue;
-                    var ps = m.GetParameters();
-                    if (ps.Length < 2 || ps[1].ParameterType != typeof(Texture)) continue;
-                    var mm = m;
-                    var lbl = t.Name + ".DrawTexture";
-                    SafePatch(() => _harmony.Patch(mm, prefix: drawTexSwap), lbl + ".swap");
-                }
-            }
             // Toolbar / SelectionGrid: string[] variants + style font swap
             var arrTrans = new HarmonyMethod(AccessTools.Method(typeof(Translator), "TranslateArrayPrefix"));
             var sf2 = new HarmonyMethod(AccessTools.Method(typeof(FontFix), "StyleFontPrefix"));
@@ -139,7 +125,6 @@ namespace Apocalypter.Chinese
                 }
             }
 
-            Application.logMessageReceived += Translator.OnUnityLog;
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += Translator.OnSceneLoaded;
 
             int patched = 0;
@@ -170,9 +155,6 @@ namespace Apocalypter.Chinese
     public class ChinesePatchRunner : MonoBehaviour
     {
         int _frames;
-        int _beat;
-        int _nextBeatFrames = 300;
-        int _invokes;
 
         void Update()
         {
@@ -191,159 +173,6 @@ namespace Apocalypter.Chinese
     {
         static Camera _cam;
 
-        public static void DrawTextureSwap(ref Texture __1)
-        {
-            try
-            {
-                if (__1 == null) return;
-                Texture2D swap;
-                if (SwapMap.TryGetValue(__1, out swap)) __1 = swap;
-            }
-            catch (Exception) { }
-        }
-
-        public static readonly Dictionary<Texture, Texture2D> SwapMap = new Dictionary<Texture, Texture2D>();
-
-        static string Sanitize(string s)
-        {
-            var sb = new StringBuilder(s.Length);
-            foreach (char c in s)
-                sb.Append(char.IsLetterOrDigit(c) || c == '_' ? c : '_');
-            return sb.ToString();
-        }
-
-        // render any texture into a readable RGBA copy via an offscreen camera
-        public static Texture2D RenderToReadable(Texture orig)
-        {
-            int w = orig.width, h = orig.height;
-            if (w <= 0 || h <= 0 || w > 4096 || h > 4096) return null;
-            GameObject root = null;
-            RenderTexture rt = null;
-            try
-            {
-                root = new GameObject("CJTexRead");
-                SetLayer(root.transform, RenderLayer);
-                var canvas = root.AddComponent<Canvas>();
-                canvas.renderMode = RenderMode.WorldSpace;
-                var rootRt = root.GetComponent<RectTransform>();
-                rootRt.sizeDelta = new Vector2(w, h);
-                root.transform.position = new Vector3(10000f, 10000f, 0f);
-
-                var imgGo = new GameObject("t");
-                imgGo.transform.SetParent(root.transform, false);
-                SetLayer(imgGo.transform, RenderLayer);
-                var rig = imgGo.AddComponent<RawImage>();
-                rig.texture = orig;
-                rig.raycastTarget = false;
-                var imgRt = imgGo.GetComponent<RectTransform>();
-                imgRt.sizeDelta = new Vector2(w, h);
-
-                Canvas.ForceUpdateCanvases();
-
-                if (_cam == null)
-                {
-                    var cgo = new GameObject("CJRenderCam");
-                    SetLayer(cgo.transform, RenderLayer);
-                    _cam = cgo.AddComponent<Camera>();
-                    _cam.enabled = false;
-                }
-                _cam.orthographic = true;
-                _cam.orthographicSize = h * 0.5f;
-                _cam.transform.position = new Vector3(10000f, 10000f, -100f);
-                _cam.clearFlags = CameraClearFlags.SolidColor;
-                _cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
-                _cam.cullingMask = 1 << RenderLayer;
-                _cam.aspect = (float)w / (float)h;
-                rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
-                _cam.targetTexture = rt;
-                _cam.Render();
-                RenderTexture.active = rt;
-                var outTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-                outTex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-                outTex.Apply();
-                RenderTexture.active = null;
-                _cam.targetTexture = null;
-                return outTex;
-            }
-            catch (Exception) { return null; }
-            finally
-            {
-                if (rt != null) RenderTexture.ReleaseTemporary(rt);
-                if (root != null) UnityEngine.Object.Destroy(root);
-            }
-        }
-
-        // instant ground-truth dump of all RawImages (triggered via dict reload)
-        public static void DumpRawImages()
-        {
-            try
-            {
-                var sb = new StringBuilder();
-                var imgs = Resources.FindObjectsOfTypeAll(typeof(RawImage));
-                foreach (RawImage ri in imgs)
-                {
-                    if (ri == null) continue;
-                    var tr = ri.transform;
-                    var chain = tr.name;
-                    var t = tr.parent;
-                    int depth = 0;
-                    while (t != null && depth < 4)
-                    {
-                        chain = t.name + "/" + chain;
-                        t = t.parent;
-                        depth++;
-                    }
-                    string tex = ri.texture != null ? ri.texture.name + " " + ri.texture.width + "x" + ri.texture.height : "<null>";
-                    var uv = ri.uvRect;
-                    var rect = ri.rectTransform != null ? ri.rectTransform.rect : new Rect(0, 0, 0, 0);
-                    sb.AppendLine((ri.gameObject.activeInHierarchy ? "1" : "0") + "\t" + chain + "\t" + tex + "\tuv=" + uv.ToString("F2") + "\trect=" + rect.width.ToString("F0") + "x" + rect.height.ToString("F0"));
-                }
-                var savedPng = new HashSet<string>();
-                foreach (RawImage ri2 in imgs)
-                {
-                    try
-                    {
-                        if (ri2 == null || ri2.texture == null || !ri2.gameObject.activeInHierarchy) continue;
-                        string texKey = ri2.texture.name + " " + ri2.texture.width + "x" + ri2.texture.height;
-                        if (!savedPng.Add(texKey) || savedPng.Count > 40) continue;
-                        Texture2D readable = null;
-                        var rtSrc = ri2.texture as RenderTexture;
-                        if (rtSrc != null)
-                        {
-                            var prev = RenderTexture.active;
-                            RenderTexture.active = rtSrc;
-                            var tmp = new Texture2D(rtSrc.width, rtSrc.height, TextureFormat.RGBA32, false);
-                            tmp.ReadPixels(new Rect(0, 0, rtSrc.width, rtSrc.height), 0, 0);
-                            tmp.Apply();
-                            RenderTexture.active = prev;
-                            readable = tmp;
-                        }
-                        else
-                        {
-                            readable = RenderToReadable(ri2.texture);
-                        }
-                        if (readable != null)
-                        {
-                            var tr2 = ri2.transform;
-                            var chain = tr2.name;
-                            var tp = tr2.parent;
-                            int d2 = 0;
-                            while (tp != null && d2 < 3) { chain = tp.name + "_" + chain; tp = tp.parent; d2++; }
-                            var safe = chain.Replace("/", "_");
-                            foreach (char c in System.IO.Path.GetInvalidFileNameChars()) safe = safe.Replace(c, '_');
-                            if (safe.Length > 60) safe = safe.Substring(0, 60);
-                            File.WriteAllBytes(Path.Combine(BepInEx.Paths.ConfigPath, "ri_" + safe + ".png"), readable.EncodeToPNG());
-                        }
-                    }
-                    catch (Exception) { }
-                }
-                File.WriteAllText(Path.Combine(BepInEx.Paths.ConfigPath, "rawimage_dump.txt"), sb.ToString(), Encoding.UTF8);
-                Translator.LogInfo("rawimage dump written: " + imgs.Length);
-            }
-            catch (Exception e) { Translator.LogWarn("rawimage dump failed: " + e.Message); }
-        }
-
-        static int _rlCalls;
         public static void ReplaceLabels()
         {
             if (!FontFix.Ready) return;
@@ -351,45 +180,45 @@ namespace Apocalypter.Chinese
             {
                 // baked-texture menus: rebuild 'tutorial_pic' with Chinese labels
                 var texs = Resources.FindObjectsOfTypeAll(typeof(Texture2D));
-                int matches = 0;
+                Texture2D source = null;
                 for (int i = 0; i < texs.Length; i++)
                 {
                     var t = texs[i] as Texture2D;
-                    if (t == null || t.name != "tutorial_pic") continue;
-                    matches++;
-                    int id = t.GetInstanceID();
-                    if (BakedDone.Contains(id)) continue;
-                    BakedDone.Add(id);
-                    var composed = RenderCompositeMulti(t, BakedLabels);
-                    if (composed == null) { BakedDone.Remove(id); continue; }
-                    BakedTex[id] = composed;
-                    try { File.WriteAllBytes(Path.Combine(BepInEx.Paths.ConfigPath, "zh_tutorial_pic.png"), composed.EncodeToPNG()); } catch (Exception) { }
-                    Translator.LogInfo("baked texture rebuilt: tutorial_pic #" + id);
+                    if (t != null && t.name == "tutorial_pic") { source = t; break; }
                 }
-                if (_rlCalls < 2)
+                if (source == null) return;
+                if (_tutorialSource != source)
                 {
-                    _rlCalls++;
-                    Translator.LogInfo("ReplaceLabels call #" + _rlCalls + " texs=" + texs.Length + " matches=" + matches);
+                    if (_tutorialReplacement != null)
+                        UnityEngine.Object.Destroy(_tutorialReplacement);
+                    var composed = RenderCompositeMulti(source, BakedLabels);
+                    if (composed == null) return;
+                    _tutorialSource = source;
+                    _tutorialReplacement = composed;
+                    Translator.LogInfo("baked texture rebuilt: tutorial_pic");
                 }
                 // assign to rawimages displaying it
                 var imgs = Resources.FindObjectsOfTypeAll(typeof(RawImage));
                 for (int i = 0; i < imgs.Length; i++)
                 {
                     var ri = imgs[i] as RawImage;
-                    if (ri == null || ri.texture == null) continue;
-                    Texture2D swapped;
-                    if (BakedTex.TryGetValue(ri.texture.GetInstanceID(), out swapped) && ri.texture != swapped)
-                        ri.texture = swapped;
-                    Texture2D swap2;
-                    if (SwapMap.TryGetValue(ri.texture, out swap2) && ri.texture != swap2)
-                        ri.texture = swap2;
+                    if (ri != null && ri.texture == _tutorialSource)
+                        ri.texture = _tutorialReplacement;
                 }
             }
             catch (Exception) { }
         }
 
-        static readonly HashSet<int> BakedDone = new HashSet<int>();
-        static readonly Dictionary<int, Texture2D> BakedTex = new Dictionary<int, Texture2D>();
+        static Texture2D _tutorialSource;
+        static Texture2D _tutorialReplacement;
+
+        public static void InvalidateScene()
+        {
+            if (_tutorialReplacement != null)
+                UnityEngine.Object.Destroy(_tutorialReplacement);
+            _tutorialSource = null;
+            _tutorialReplacement = null;
+        }
 
         // label positions measured on the 1024x1024 tutorial_pic (png coords, y from top)
         // row = { text, cx, cy, patchW, patchH } — patch covers the english word
@@ -541,7 +370,7 @@ namespace Apocalypter.Chinese
     internal static class Translator
     {
         static readonly Dictionary<string, string> Dict = new Dictionary<string, string>();
-        static readonly Dictionary<UnityEngine.Object, string> Orig = new Dictionary<UnityEngine.Object, string>();
+        static readonly Dictionary<int, string> Orig = new Dictionary<int, string>();
         static readonly HashSet<string> Unknown = new HashSet<string>();
         static FileSystemWatcher _watcher;
         static volatile bool _reloadQueued;
@@ -607,34 +436,30 @@ namespace Apocalypter.Chinese
             if (!_reloadQueued) return;
             _reloadQueued = false;
             LoadDict();
-            int n = 0;
-            var keys = new List<UnityEngine.Object>(Orig.Keys);
-            foreach (var k in keys)
-            {
-                if (k == null) { Orig.Remove(k); continue; }
-                string orig;
-                if (!Orig.TryGetValue(k, out orig)) continue;
-                SetTextDirect(k, orig);
-                n++;
-            }
+            int n = ReapplyKnownTexts();
             ChinesePatchPlugin.Log.LogInfo("dict reloaded: " + Dict.Count + " entries, reapplied to " + n + " texts");
         }
 
 
-        static void DumpTextOne(StringBuilder sb, string kind, GameObject go, string text)
+        static int ReapplyKnownTexts()
         {
-            if (go == null) return;
-            var tr = go.transform;
-            var chain = tr.name;
-            var t = tr.parent;
-            int depth = 0;
-            while (t != null && depth < 4)
-            {
-                chain = t.name + "/" + chain;
-                t = t.parent;
-                depth++;
-            }
-            sb.AppendLine((go.activeInHierarchy ? "1" : "0") + "	" + kind + "	" + chain + "	" + Escape(text));
+            int count = 0;
+            var tmtexts = Resources.FindObjectsOfTypeAll(typeof(TMPro.TMP_Text));
+            for (int i = 0; i < tmtexts.Length; i++) count += ReapplyOne(tmtexts[i]);
+            var uitexts = Resources.FindObjectsOfTypeAll(typeof(Text));
+            for (int i = 0; i < uitexts.Length; i++) count += ReapplyOne(uitexts[i]);
+            var tmeshes = Resources.FindObjectsOfTypeAll(typeof(TextMesh));
+            for (int i = 0; i < tmeshes.Length; i++) count += ReapplyOne(tmeshes[i]);
+            return count;
+        }
+
+        static int ReapplyOne(UnityEngine.Object comp)
+        {
+            if (comp == null) return 0;
+            string original;
+            if (!Orig.TryGetValue(comp.GetInstanceID(), out original)) return 0;
+            SetTextDirect(comp, original);
+            return 1;
         }
 
         static void SetTextDirect(UnityEngine.Object comp, string value)
@@ -671,8 +496,13 @@ namespace Apocalypter.Chinese
                     nd[en] = zh;
                     var lower = en.ToLowerInvariant();
                     if (!ndLower.ContainsKey(lower)) ndLower[lower] = zh;
-                    var pat = DigitRx.Replace(lower, "#");
-                    if (!ndPat.ContainsKey(pat)) ndPat[pat] = zh;
+                    // Only explicit '#' keys define numeric templates. Literal keys such as
+                    // Weapon 1 and Mouse0 must never collapse into a shared pattern.
+                    if (en.IndexOf('#') >= 0)
+                    {
+                        var pat = DigitRx.Replace(lower, "#");
+                        if (!ndPat.ContainsKey(pat)) ndPat[pat] = zh;
+                    }
                 }
             }
             catch (FileNotFoundException) { }
@@ -692,7 +522,7 @@ namespace Apocalypter.Chinese
         static readonly Dictionary<string, string> DictLower = new Dictionary<string, string>();
         static readonly Dictionary<string, string> DictPat = new Dictionary<string, string>();
 
-        // "load game 3" -> pat "load game #" -> "读取游戏 #/读取游戏 3"
+        // "load game 3" -> explicit dictionary key "load game #" -> "读取游戏 3"
         static bool PatternLookup(string core, out string value)
         {
             value = null;
@@ -740,12 +570,9 @@ namespace Apocalypter.Chinese
             return false;
         }
 
-        // diagnostic: log first TMP setter calls to prove patch liveness
-        static int _setterLogs;
         public static void OnSceneLoaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
         {
-            if (ChinesePatchPlugin.Log != null)
-                ChinesePatchPlugin.Log.LogInfo("sceneLoaded: " + s.name + " mode=" + m);
+            SpriteFix.InvalidateScene();
             RecreateRunner();
         }
 
@@ -781,23 +608,14 @@ namespace Apocalypter.Chinese
             {
                 var uo = __instance as UnityEngine.Object;
                 if (uo == null) return;
-                var tmp = __instance as TMPro.TMP_Text;
-                if (tmp != null) { ScanOne(uo); if (_setterLogs < 25) { _setterLogs++; ChinesePatchPlugin.Log.LogInfo("TMP.OnEnable '" + uo.name + "' text=" + tmp.text); } return; }
                 ScanOne(uo);
             }
             catch (Exception) { }
         }
 
-        public static void OnUnityLog(string condition, string stackTrace, LogType type)
-        {
-            if (type == LogType.Exception)
-            {
-                if (ChinesePatchPlugin.Log != null)
-                    ChinesePatchPlugin.Log.LogWarning("[unity] " + condition + " @ " + stackTrace.Split('\n')[0]);
-            }
-        }
-
         static readonly Regex TagRx = new Regex("<[^<>]*>", RegexOptions.Compiled);
+        static readonly Regex HasLetterRx = new Regex("[A-Za-z]", RegexOptions.Compiled);
+        static readonly Regex IdentRx = new Regex("^[A-Za-z]+[A-Z]", RegexOptions.Compiled);
 
         // Harmony prefix for TMP/Text/TextMesh setters: __0 = incoming text, __instance = component
         public static void TranslatePrefix(ref string __0, object __instance)
@@ -854,9 +672,6 @@ namespace Apocalypter.Chinese
             return lead + tr + tail;
         }
 
-        static readonly Regex IdentRx = new Regex("^[A-Za-z]+[A-Z]", RegexOptions.Compiled);
-        static readonly Regex HasLetterRx = new Regex("[A-Za-z]", RegexOptions.Compiled);
-
         static void RememberUnknown(string s)
         {
             var core = s.Trim();
@@ -904,12 +719,12 @@ namespace Apocalypter.Chinese
             if (cur == null || cur.Length == 0) return;
             if (HasCjk(cur)) return;
 
-            if (Orig.ContainsKey(comp)) return; // already handled
+            if (Orig.ContainsKey(comp.GetInstanceID())) return; // already handled
 
             string tr = Translate(cur);
             if (!ReferenceEquals(tr, cur))
             {
-                Orig[comp] = cur;
+                Orig[comp.GetInstanceID()] = cur;
                 SetTextDirect(comp, tr);
             }
             else

@@ -21,3 +21,5 @@ game/BepInEx/LogOutput.log
 game/BepInEx/cache/
 game/BepInEx/patchers/
 game/BepInEx/config/unknown_english.txt
+
+source/*.dll
